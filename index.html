@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Happy Birthday Sami</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #070305;
+      font-family: 'Cormorant Garamond', serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    /* Full-screen Video Background (zoomed slightly to hide bottom text) */
+    .video-bg {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .video-bg video {
+      position: absolute;
+      top: 46%;
+      left: 50%;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: translate(-50%, -50%) scale(1.18);
+      filter: brightness(0.95) contrast(1.04);
+    }
+
+    /* Soft dark gradient at top & bottom to hide watermark & make text glow */
+    .vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        linear-gradient(to bottom, rgba(7, 3, 5, 0.55) 0%, rgba(7, 3, 5, 0.0) 26%, rgba(7, 3, 5, 0.0) 70%, rgba(7, 3, 5, 0.88) 92%, #070305 100%),
+        radial-gradient(circle at center, transparent 45%, rgba(7, 3, 5, 0.55) 100%);
+    }
+
+    /* Floating Sparkles */
+    canvas#sparkles {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* Glowing Birthday Text */
+    .title-wrap {
+      position: fixed;
+      top: 7%;
+      left: 0;
+      width: 100%;
+      text-align: center;
+      pointer-events: none;
+      z-index: 10;
+      padding: 0 16px;
+      opacity: 0;
+      transform: translateY(-10px) scale(0.96);
+      transition: opacity 1.5s ease, transform 1.5s ease;
+    }
+
+    .title-wrap.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .birthday-text {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2.8rem, 11vw, 5.2rem);
+      font-weight: 400;
+      color: #ffd6e2;
+      letter-spacing: 1px;
+      line-height: 1.15;
+      text-shadow:
+        0 0 12px rgba(255, 160, 190, 0.9),
+        0 0 28px rgba(235, 110, 150, 0.75),
+        0 0 55px rgba(205, 75, 120, 0.55);
+      animation: softGlow 3.2s ease-in-out infinite alternate;
+    }
+
+    @keyframes softGlow {
+      from {
+        text-shadow:
+          0 0 10px rgba(255, 175, 200, 0.8),
+          0 0 24px rgba(230, 105, 145, 0.65),
+          0 0 46px rgba(195, 70, 115, 0.45);
+      }
+      to {
+        text-shadow:
+          0 0 16px rgba(255, 210, 225, 1),
+          0 0 36px rgba(245, 130, 170, 0.9),
+          0 0 70px rgba(215, 85, 130, 0.7);
+      }
+    }
+
+    /* Tap to Open Overlay (for mobile audio + video autoplay) */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(35, 16, 26, 0.95), rgba(7, 3, 5, 0.99));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 30;
+      transition: opacity 0.9s ease, visibility 0.9s ease;
+    }
+
+    .overlay.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .open-btn {
+      padding: 14px 34px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 195, 215, 0.65);
+      background: linear-gradient(135deg, rgba(220, 125, 155, 0.25), rgba(140, 60, 90, 0.35));
+      color: #ffe6ee;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.25rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 0 25px rgba(235, 125, 160, 0.35);
+      animation: pulseBtn 2.2s ease-in-out infinite;
+    }
+
+    .open-sub {
+      margin-top: 12px;
+      color: rgba(255, 214, 226, 0.65);
+      font-size: 0.95rem;
+      letter-spacing: 1px;
+    }
+
+    @keyframes pulseBtn {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 22px rgba(235, 125, 160, 0.32); }
+      50% { transform: scale(1.05); box-shadow: 0 0 34px rgba(255, 165, 195, 0.55); }
+    }
+
+    /* Controls */
+    .controls {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      z-index: 20;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+
+    .controls.show {
+      opacity: 1;
+    }
+
+    .ctrl-btn {
+      padding: 7px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 200, 218, 0.35);
+      background: rgba(25, 12, 18, 0.65);
+      color: #ffdce7;
+      font-size: 0.82rem;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Video (muted so custom MP3 plays cleanly) -->
+  <div class="video-bg">
+    <video id="bgVideo" src="VID_20261224_172305_096.mp4" muted loop playsinline preload="auto"></video>
+  </div>
+
+  <!-- Background Audio -->
+  <audio id="bgSong" src="VID_20261224_172305_096.mp3" loop preload="auto"></audio>
+
+  <div class="vignette"></div>
+  <canvas id="sparkles"></canvas>
+
+  <div class="title-wrap" id="titleWrap">
+    <h1 class="birthday-text">Happy Birthday Sami</h1>
+  </div>
+
+  <div class="controls" id="controls">
+    <button class="ctrl-btn" id="replayBtn">Replay</button>
+    <button class="ctrl-btn" id="muteBtn">Mute</button>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <button class="open-btn" id="openBtn">Tap to Open</button>
+    <div class="open-sub">For Sami</div>
+  </div>
+
+  <script>
+    const overlay = document.getElementById('overlay');
+    const openBtn = document.getElementById('openBtn');
+    const titleWrap = document.getElementById('titleWrap');
+    const controls = document.getElementById('controls');
+    const replayBtn = document.getElementById('replayBtn');
+    const muteBtn = document.getElementById('muteBtn');
+    const bgVideo = document.getElementById('bgVideo');
+    const bgSong = document.getElementById('bgSong');
+
+    // Floating sparkles canvas
+    const canvas = document.getElementById('sparkles');
+    const ctx = canvas.getContext('2d');
+    let W = 0, H = 0;
+
+    function resize() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const dots = Array.from({ length: 45 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: 0.7 + Math.random() * 1.8,
+      speed: 0.01 + Math.random() * 0.025,
+      phase: Math.random() * Math.PI * 2
+    }));
+
+    function drawSparkles(now) {
+      ctx.clearRect(0, 0, W, H);
+      const t = now / 1000;
+      dots.forEach((d) => {
+        const yy = ((d.y - t * d.speed) % 1 + 1) % 1;
+        const xx = d.x + Math.sin(t + d.phase) * 0.01;
+        const alpha = 0.2 + 0.55 * (0.5 + 0.5 * Math.sin(t * 2.5 + d.phase));
+        ctx.fillStyle = `rgba(255, 220, 232, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(xx * W, yy * H, d.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      requestAnimationFrame(drawSparkles);
+    }
+    requestAnimationFrame(drawSparkles);
+
+    openBtn.addEventListener('click', () => {
+      overlay.classList.add('hide');
+      bgVideo.currentTime = 0;
+      bgSong.currentTime = 0;
+      bgVideo.play().catch(() => {});
+      bgSong.play().catch(() => {});
+      setTimeout(() => titleWrap.classList.add('show'), 400);
+      setTimeout(() => controls.classList.add('show'), 1200);
+    });
+
+    replayBtn.addEventListener('click', () => {
+      bgVideo.currentTime = 0;
+      bgSong.currentTime = 0;
+      bgVideo.play().catch(() => {});
+      bgSong.play().catch(() => {});
+    });
+
+    muteBtn.addEventListener('click', () => {
+      bgSong.muted = !bgSong.muted;
+      muteBtn.textContent = bgSong.muted ? 'Unmute' : 'Mute';
+    });
+  </script>
+</body>
+</html>
